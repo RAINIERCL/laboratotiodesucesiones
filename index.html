@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio de Sucesiones</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23059669'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='28' fill='white'%3Ef(n)%3C/text%3E%3C/svg%3E">
+    <meta name="description" content="Explora, experimenta y domina las sucesiones aritméticas con nuestra máquina interactiva y el nuevo modo laboratorio.">
+    <meta property="og:title" content="Laboratorio de Sucesiones">
+    <meta property="og:description" content="Explora, experimenta y domina las sucesiones aritméticas con nuestra máquina interactiva y el nuevo modo laboratorio.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('sucesiones-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['Outfit', 'system-ui', 'sans-serif'],
+              sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+        :root {
+            --bg-canvas: #f4f6fb;
+            --dot-color: rgba(15, 23, 42, 0.065);
+            --scroll-track: #f1f5f9;
+            --scroll-thumb: #cbd5e1;
+            --scroll-thumb-hover: #94a3b8;
+        }
+        .dark {
+            --bg-canvas: #0b1120;
+            --dot-color: rgba(148, 163, 184, 0.11);
+            --scroll-track: #0f172a;
+            --scroll-thumb: #334155;
+            --scroll-thumb-hover: #475569;
+        }
+        html, body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            background-color: var(--bg-canvas);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .math-grid-bg {
+            background-color: var(--bg-canvas);
+            background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+            background-size: 22px 22px;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--scroll-track);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--scroll-thumb);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--scroll-thumb-hover);
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        @keyframes tokenEnter {
+            0% { transform: translateX(0) scale(0.85); opacity: 0; }
+            25% { transform: translateX(0) scale(1.08); opacity: 1; }
+            100% { transform: translateX(110px) scale(0.55); opacity: 0; }
+        }
+        @keyframes tokenExit {
+            0% { transform: translateX(-110px) scale(0.55); opacity: 0; }
+            65% { transform: translateX(0) scale(1.1); opacity: 1; }
+            100% { transform: translateX(0) scale(1); opacity: 1; }
+        }
+        @keyframes conduitFlow {
+            0% { background-position: 0 0; }
+            100% { background-position: 28px 0; }
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(1); opacity: 0.45; }
+            100% { transform: scale(1.12); opacity: 0; }
+        }
+        .animate-fade-row {
+            animation: fadeSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-shake {
+            animation: shakeError 0.35s ease-in-out;
+        }
+        .animate-token-enter {
+            animation: tokenEnter 0.48s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .animate-token-exit {
+            animation: tokenExit 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .conduit-stripe {
+            background-image: repeating-linear-gradient(
+                90deg,
+                currentColor 0,
+                currentColor 6px,
+                transparent 6px,
+                transparent 14px
+            );
+            background-size: 28px 100%;
+        }
+        .conduit-active {
+            animation: conduitFlow 0.5s linear infinite;
+        }
+        .animate-pulse-ring {
+            animation: pulseRing 0.9s ease-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "recharts": "https://esm.sh/recharts@^3.7.0"
+  }
+}
+</script>
+</head>
+<body class="math-grid-bg text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <div id="root"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
